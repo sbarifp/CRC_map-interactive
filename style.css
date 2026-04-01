@@ -1,0 +1,348 @@
+/* =========================================================
+   Interactive Map Indonesia – LKS Web Technologies 2026
+   style.css
+   ========================================================= */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #1a1a2e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+/* ── App wrapper ─────────────────────────────────────────── */
+#app {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background: #a8d4e6;
+}
+
+/* ── Map container ───────────────────────────────────────── */
+#map-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  cursor: grab;
+  user-select: none;
+}
+
+#map-container.grabbing {
+  cursor: grabbing;
+}
+
+#map-svg-wrap {
+  position: absolute;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+#map-img {
+  display: block;
+  pointer-events: none;
+}
+
+#overlay-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* ── Pin label ───────────────────────────────────────────── */
+.pin-label {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 1px 4px;
+  font-size: 9px;
+  white-space: nowrap;
+  pointer-events: all;
+  cursor: pointer;
+  z-index: 10;
+  box-shadow: 0 1px 3px rgba(0,0,0,.15);
+}
+
+.pin-label.connecting {
+  background: #fff3cd;
+  border-color: #ffc107;
+}
+
+/* SVG pin icon wrapper */
+.pin-icon {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* Buttons inside pin label */
+.btn-pin {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 1px 2px;
+  font-size: 9px;
+  color: #666;
+  line-height: 1;
+  border-radius: 2px;
+  transition: background .15s;
+}
+
+.btn-pin:hover {
+  background: #e0e0e0;
+  color: #111;
+}
+
+/* ── Popup ───────────────────────────────────────────────── */
+#popup {
+  display: none;
+  position: absolute;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 14px;
+  z-index: 100;
+  min-width: 190px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.18);
+}
+
+#popup h4 {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: #111;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#popup input,
+#popup select {
+  width: 100%;
+  font-size: 12px;
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  margin-bottom: 7px;
+  outline: none;
+  transition: border-color .15s;
+}
+
+#popup input:focus,
+#popup select:focus {
+  border-color: #378add;
+}
+
+#popup .submit-btn {
+  width: 100%;
+  padding: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #378add;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: opacity .15s;
+}
+
+#popup .submit-btn:hover {
+  opacity: .85;
+}
+
+.popup-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 15px;
+  color: #888;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.popup-close:hover {
+  color: #333;
+}
+
+/* ── Find Route panel ────────────────────────────────────── */
+#find-route {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 14px;
+  z-index: 50;
+  width: 220px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  box-shadow: 0 4px 16px rgba(0,0,0,.15);
+}
+
+#find-route h3 {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: #111;
+}
+
+#find-route input {
+  width: 100%;
+  font-size: 12px;
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  margin-bottom: 7px;
+  outline: none;
+  transition: border-color .15s;
+}
+
+#find-route input:focus {
+  border-color: #378add;
+}
+
+#find-route input.invalid {
+  border-color: #e24b4a;
+}
+
+.sort-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 11px;
+  color: #666;
+}
+
+.sort-btn {
+  cursor: pointer;
+  padding: 2px 8px;
+  border-radius: 10px;
+  transition: background .15s, color .15s;
+}
+
+.sort-btn.active {
+  background: #378add;
+  color: #fff;
+  font-weight: 600;
+}
+
+.search-btn {
+  width: 100%;
+  padding: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #378add;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-bottom: 10px;
+  transition: opacity .15s;
+}
+
+.search-btn:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.search-btn:not(:disabled):hover {
+  opacity: .85;
+}
+
+/* ── Route result cards ──────────────────────────────────── */
+.route-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-bottom: 7px;
+  font-size: 11px;
+  background: #fafafa;
+}
+
+.route-card .route-title {
+  font-weight: 700;
+  font-size: 12px;
+  margin-bottom: 5px;
+  color: #111;
+}
+
+.route-card .route-step {
+  color: #555;
+  line-height: 1.6;
+  margin-bottom: 5px;
+}
+
+.route-card .route-meta {
+  display: flex;
+  gap: 10px;
+  font-weight: 600;
+  color: #378add;
+}
+
+/* ── Status bar ──────────────────────────────────────────── */
+#status-bar {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  font-size: 11px;
+  color: #555;
+  background: rgba(255,255,255,.85);
+  padding: 4px 10px;
+  border-radius: 12px;
+  border: 1px solid #ddd;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+
+/* ── Legend ──────────────────────────────────────────────── */
+#legend {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  background: rgba(255,255,255,.92);
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 11px;
+  color: #333;
+  z-index: 50;
+  pointer-events: none;
+}
+
+#legend .leg-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+#legend .leg-item:last-child { margin-bottom: 0; }
+
+#legend .leg-line {
+  width: 28px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+/* ── Scrollbar (find-route panel) ────────────────────────── */
+#find-route::-webkit-scrollbar { width: 4px; }
+#find-route::-webkit-scrollbar-track { background: transparent; }
+#find-route::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }

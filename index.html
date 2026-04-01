@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Map Indonesia – LKS Web Technologies</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div id="app">
+    <div id="map-container">
+      <div id="map-svg-wrap">
+        <img
+          id="map-img"
+          src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Indonesia_location_map.svg"
+          width="1200"
+          height="600"
+          crossorigin="anonymous"
+          alt="Peta Indonesia"
+        />
+        <svg id="overlay-svg" width="1200" height="600"></svg>
+      </div>
+    </div>
+
+    <!-- Panel Find Route -->
+    <div id="find-route">
+      <h3>Find Route</h3>
+      <input id="from-input" placeholder="From pinpoint..." autocomplete="off" />
+      <input id="to-input"   placeholder="To pinpoint..."   autocomplete="off" />
+      <div class="sort-row">
+        Sort:
+        <span id="sort-fast"  class="sort-btn active" onclick="setSort('fast')">Fastest</span>
+        <span id="sort-cheap" class="sort-btn"         onclick="setSort('cheap')">Cheapest</span>
+      </div>
+      <button id="search-btn" class="search-btn" onclick="findRoute()" disabled>Search</button>
+      <div id="route-results"></div>
+    </div>
+
+    <!-- Popup (add pin / connect) -->
+    <div id="popup"></div>
+
+    <div id="status-bar">CTRL+Scroll = zoom &nbsp;|&nbsp; Hold+Drag = pan &nbsp;|&nbsp; Double-click = add pin</div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
