@@ -45,6 +45,31 @@ function toggleRoutePanel() {
   btn.textContent = open ? 'X Close' : '≡ Find Route';
 }
 
+function setupRouteEnterKey() {
+  const fromInput = document.getElementById('from-input');
+  const toInput = document.getElementById('to-input');
+  const searchBtn = document.getElementById('search-btn');
+
+  fromInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+
+      if (!toInput.value.trim()) {
+        toInput.focus();
+      } else if (!searchBtn.disabled) {
+        findRoute();
+      }
+    }
+  });
+
+  toInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (!searchBtn.disabled) findRoute();
+    }
+  });
+}
+
 /* Event: double-click → tambah pin  */
 container.addEventListener('dblclick', e => {
   if (connectingFrom) return;
@@ -148,6 +173,16 @@ container.addEventListener('touchmove', e => {
   } 
 
 }, { passive: false });
+
+container.addEventListener('touchend', e => {
+  if (e.touches.length < 2) lastTouchDist = null;
+}, { passive: true });
+
+function getTouchDist(touches) {
+  const dx = touches[0].clientX - touches[1].clientX;
+  const dy = touches[0].clientY - touches[1].clientY;
+  return Math.sqrt(dx * dx + dy * dy);
+}
 
 /* Event: zoom (CTRL + Scroll) */
 container.addEventListener('wheel', e => {
@@ -544,4 +579,6 @@ if (mapImg.complete && mapImg.naturalWidth > 0) {
 } else {
   mapImg.addEventListener('load', fitMap);
 }
+
+setupRouteEnterKey()
 render();
