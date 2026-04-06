@@ -15,6 +15,12 @@ let connectingFrom = null;   // id pinpoint yang sedang dalam mode connect
 let selectedConn   = null;   // id koneksi yang dipilih (untuk dihapus)
 let sortMode = 'fast';
 
+let lastTouchDist = null;
+let touchStartX = 0;
+let touchStartY = 0;
+let touchMoved = false;
+let lastTapTime = 0;
+
 /* Elemen DOM */
 const container = document.getElementById('map-container');
 const wrap      = document.getElementById('map-svg-wrap');
@@ -30,6 +36,13 @@ function saveData() {
 /* Transform (pan + zoom) */
 function applyTransform() {
   wrap.style.transform = `translate(${tx}px,${ty}px) scale(${scale})`;
+}
+
+function toggleRoutePanel() {
+  const panel = document.getElementById('find-route');
+  const btn = document.getElementById('route-toggle-btn');
+  const open = panel.classList.toggle('panel-open');
+  btn.textContent = open ? 'X Close' : '≡ Find Route';
 }
 
 /* Event: double-click → tambah pin  */
@@ -70,6 +83,71 @@ window.addEventListener('mouseup', () => {
   dragging = false;
   container.classList.remove('grabbing');
 });
+
+container.addEventListener('touchstart', e => {
+  if (e.target.closest('#find-route') || e.target.closest('#popup') || e.target.closest('.pin-label')) return;
+  
+  touchMoved = false;
+  
+  if (e.touches.length === 1) {
+    lastX = e.touches[0].clientX;
+    lastY = e.touches[0].clientY;
+    touchStartX = lastX;
+    touchStartY = lastY;
+
+    const now = Date.now();
+    if (now - lastTapTime < 300) {
+      const r = wrap.getBoundingClientRect();
+      const mx = (lastX - r.left) / scale;
+      const my = (lastY - r.top) / scale;
+      const cr = container.getBoundingClientRect();
+      showAddPinPopup(mx, my, lastX - cr.left, lastY - cr.top);
+    }
+
+    lastTapTime = now;
+  
+  } else if (e.touches.length === 2) {
+    lastTouchDist = getTouchDist(e.touches);   
+  } 
+}, { passive: true });
+
+container.addEventListener('touchmove', e => {
+  if (e.target.closest('#find-route') || e.target.closest('#popup') || e.target.closest('.pin-label')) return;
+
+  e.preventDefault();
+  touchMoved = true;
+
+  if (e.touches.length === 1) {
+    const dx = e.touches[0].clientX - lastX;
+    const dy = e.touches[0].clientY - lastY;
+    tx += dx;
+    ty += dy;
+    lastX = e.touches[0].clientX;
+    lastY = e.touches[0].clientY;
+    applyTransform();
+  
+  } else if (e.touches.length === 2) {
+    const dist = getTouchDist(e.touches);
+    if (lastTouchDist) {
+      const factor = dist / lastTouchDist;
+
+      const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      const r = container.getBoundingClientRect();
+      const mx = midX - r.left;
+      const my = midY - r.top;
+
+      tx = mx - (mx - tx) * factor;
+      ty = my - (my - ty) * factor;
+
+      scale = Math.min(6, Math.max(.3, scale * factor));
+      applyTransform();
+    }
+
+    lastTouchDist = dist;
+  } 
+
+}, { passive: false });
 
 /* Event: zoom (CTRL + Scroll) */
 container.addEventListener('wheel', e => {
@@ -381,6 +459,7 @@ function findRoute() {
 
   /* DFS – cari semua rute (maks 10, kedalaman maks 8) */
   const results = [];
+
   function dfs(cur, end, path, visited) {
     if (results.length >= 20) return;
     if (cur === end && path.length > 0) {
@@ -396,6 +475,7 @@ function findRoute() {
     });
     visited.delete(cur);
   }
+
   dfs(fp.id, tp.id, [], new Set());
 
   /* Hitung durasi & biaya */
