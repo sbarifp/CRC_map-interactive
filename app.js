@@ -10,6 +10,7 @@ let pinpoints   = JSON.parse(localStorage.getItem('lks_pins')  || '[]');
 let connections = JSON.parse(localStorage.getItem('lks_conns') || '[]');
 
 let scale = 1, tx = 0, ty = 0;
+let fitScale = 1;
 let dragging = false, lastX = 0, lastY = 0;
 let connectingFrom = null;   // id pinpoint yang sedang dalam mode connect
 let selectedConn   = null;   // id koneksi yang dipilih (untuk dihapus)
@@ -36,6 +37,7 @@ function saveData() {
 /* Transform (pan + zoom) */
 function applyTransform() {
   wrap.style.transform = `translate(${tx}px,${ty}px) scale(${scale})`;
+  container.style.cursor = scale > fitScale + .001 ? 'grab' : 'default';
 }
 
 function toggleRoutePanel() {
@@ -89,6 +91,7 @@ container.addEventListener('dblclick', e => {
 /* Event: drag (pan) */
 container.addEventListener('mousedown', e => {
   if (e.target.closest('#find-route') || e.target.closest('#popup') || e.target.closest('.pin-label')) return;
+  if (scale <= fitScale + .001) return;
   dragging = true;
   lastX = e.clientX;
   lastY = e.clientY;
@@ -143,6 +146,7 @@ container.addEventListener('touchmove', e => {
   touchMoved = true;
 
   if (e.touches.length === 1) {
+    if (scale <= fitScale + .001) return;
     const dx = e.touches[0].clientX - lastX;
     const dy = e.touches[0].clientY - lastY;
     tx += dx;
@@ -364,6 +368,15 @@ function render() {
     const len = Math.sqrt(dx * dx + dy * dy) || 1;
     const nx = -dy / len, ny = dx / len; // normal vector
 
+    let angleDeg = Math.atan2(dy, dx) * (180 / Math.PI);
+    if (angleDeg > 90) angleDeg -= 180;
+    if (angleDeg < -90) angleDeg += 180;
+    const ANGLE_THRESHOLD = 15;
+    const finalAngle = Math.abs(angleDeg) < ANGLE_THRESHOLD ? 0 : angleDeg;
+
+    const baseMx = (a.x + b.x) / 2;
+    const baseMy = (a.y + b.y) / 2;
+
     routes.forEach((r, i) => {
       const offset = (i - (routes.length - 1) / 2) * 3;
       const ox = nx * offset, oy = ny * offset;
@@ -383,24 +396,40 @@ function render() {
         render();
       });
       overlay.appendChild(line);
-
-      /* Label jarak di tengah (hanya untuk rute pertama) */
-      if (i === 0) {
-        const mx  = (a.x + b.x) / 2 + ox;
-        const my  = (a.y + b.y) / 2 + oy;
-        const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        const allDists = routes.map(rr => rr.dist + 'km').join('  ');
-        txt.setAttribute('x', mx);
-        txt.setAttribute('y', my - 4);
-        txt.setAttribute('text-anchor', 'middle');
-        txt.setAttribute('font-size', '9');
-        txt.setAttribute('fill', '#222');
-        txt.setAttribute('pointer-events', 'none');
-        txt.setAttribute('font-family', 'system-ui, sans-serif');
-        txt.textContent = allDists;
-        overlay.appendChild(txt);
-      }
     });
+
+    {
+      const BLOCK_OFFSET = 10;
+      const blkX = baseMx + nx * BLOCK_OFFSET;
+      const blkY = baseMy + ny * BLOCK_OFFSET;
+
+      const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      txt.setAttribute('x', blkX);
+      txt.setAttribute('y', blkY);
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('dominant-baseline', 'middle');
+      txt.setAttribute('font-size', '5.5');
+      txt.setAttribute('font-weight', '600');
+      txt.setAttribute('pointer-events', 'none');
+      txt.setAttribute('font-family', 'system-ui, sans-serif');
+      txt.setAttribute('transform', `rotate(${finalAngle}, ${blkX}, ${blkY})`);
+      
+      routes.forEach((r, i) => {
+        if (i > 0) {
+          const sep = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+          sep.setAttribute('fill', '#888');
+          sep.textContent = '\u00b7';
+          txt.appendChild(sep);
+        }
+
+        const span = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+        span.setAttribute('fill', MODES[r.mode]?.color || '#222');
+        span.textContent = r.dist + 'km';
+        txt.appendChild(span);
+      });
+
+      overlay.appendChild(txt);
+    }
   });
 
   /* Gambar pinpoint */
@@ -564,6 +593,7 @@ function fitMap() {
 
   // Pilih scale terkecil agar seluruh gambar muat
   scale = Math.min(cw / imgW, ch / imgH);
+  fitScale = scale;
 
   // Tengahkan gambar
   tx = (cw - imgW * scale) / 2;
@@ -582,3 +612,10 @@ if (mapImg.complete && mapImg.naturalWidth > 0) {
 
 setupRouteEnterKey()
 render();
+
+document.getElementById('map-img').addEventListener('error', function () {
+  if (this.src.indexOf('wikimedia') === -1) {
+    console.warn('SVG local gagal dimuat');
+    this.src = 'https://upload.wikimedia.org/wikipedia/commons/a/a4/Indonesia_location_map.svg';
+  }
+});
