@@ -15,10 +15,9 @@
           id="map-img"
           src="Indonesia_location_map.svg"
           width="1200"
-          height="600"
           alt="Peta Indonesia"
         />
-        <svg id="overlay-svg" width="1200" height="600"></svg>
+        <svg id="overlay-svg" width="1200" height="459.574"></svg>
       </div>
     </div>
 
@@ -29,12 +28,12 @@
       <h3>Find Route</h3>
       <input id="from-input" placeholder="From pinpoint..." autocomplete="off" />
       <input id="to-input"   placeholder="To pinpoint..."   autocomplete="off" />
+      <button id="search-btn" class="search-btn" onclick="findRoute()" disabled>Search</button>
       <div class="sort-row">
         Sort:
         <span id="sort-fast"  class="sort-btn active" onclick="setSort('fast')">Fastest</span>
         <span id="sort-cheap" class="sort-btn"         onclick="setSort('cheap')">Cheapest</span>
       </div>
-      <button id="search-btn" class="search-btn" onclick="findRoute()" disabled>Search</button>
       <div id="route-results"></div>
     </div>
 

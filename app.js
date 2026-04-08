@@ -11,7 +11,28 @@ let connections = JSON.parse(localStorage.getItem('lks_conns') || '[]');
 
 let scale = 1, tx = 0, ty = 0;
 let fitScale = 1;
+let mapImgW = 1200,  mapImgH = 459.574;
 let dragging = false, lastX = 0, lastY = 0;
+
+function clampPan() {
+  const cw = container.clientWidth;
+  const ch = container.clientHeight;
+  const scaledW = mapImgW * scale;
+  const scaledH = mapImgH * scale;
+
+  if (scaledW <= cw) {
+    tx = (cw - scaledW) / 2;
+  } else {
+    tx = Math.min(0, Math.max(cw - scaledW, tx));
+  }
+
+  if (scaledH <= ch) {
+    ty = (ch - scaledH) / 2;
+  } else {
+    ty = Math.min(0, Math.max(ch - scaledH, ty));
+  } 
+}
+
 let connectingFrom = null;   // id pinpoint yang sedang dalam mode connect
 let selectedConn   = null;   // id koneksi yang dipilih (untuk dihapus)
 let sortMode = 'fast';
@@ -36,6 +57,7 @@ function saveData() {
 
 /* Transform (pan + zoom) */
 function applyTransform() {
+  clampPan();
   wrap.style.transform = `translate(${tx}px,${ty}px) scale(${scale})`;
   container.style.cursor = scale > fitScale + .001 ? 'grab' : 'default';
 }
@@ -169,7 +191,7 @@ container.addEventListener('touchmove', e => {
       tx = mx - (mx - tx) * factor;
       ty = my - (my - ty) * factor;
 
-      scale = Math.min(6, Math.max(.3, scale * factor));
+      scale = Math.min(6, Math.max(fitScale, scale * factor));
       applyTransform();
     }
 
@@ -200,7 +222,7 @@ container.addEventListener('wheel', e => {
 
   tx = mx - (mx - tx) * factor;
   ty = my - (my - ty) * factor;
-  scale = Math.min(6, Math.max(0.3, scale * factor));
+  scale = Math.min(6, Math.max(fitScale, scale * factor));
   applyTransform();
 }, { passive: false });
 
@@ -225,7 +247,7 @@ function zoomCenter(factor) {
   const my = r.height / 2;
   tx = mx - (mx - tx) * factor;
   ty = my - (my - ty) * factor;
-  scale = Math.min(6, Math.max(0.3, scale * factor));
+  scale = Math.min(6, Math.max(fitScale, scale * factor));
   applyTransform();
 }
 
@@ -586,18 +608,20 @@ function findRoute() {
 /* Fit map to viewport on first load  */
 function fitMap() {
   const img = document.getElementById('map-img');
-  const imgW = img.naturalWidth  || img.width  || 1200;
-  const imgH = img.naturalHeight || img.height || 600;
+  mapImgW = img.naturalWidth || img.width || 1200;
+  mapImgH = img.naturalHeight > 0 ? img.naturalHeight : 459.574;
   const cw   = container.clientWidth;
   const ch   = container.clientHeight;
 
   // Pilih scale terkecil agar seluruh gambar muat
-  scale = Math.min(cw / imgW, ch / imgH);
+  const scaleByW = cw / mapImgW;
+  const scaleByH = ch / mapImgH;
+  scale = Math.min(scaleByW, scaleByH);
   fitScale = scale;
 
   // Tengahkan gambar
-  tx = (cw - imgW * scale) / 2;
-  ty = (ch - imgH * scale) / 2;
+  tx = (cw - mapImgW * scale) / 2;
+  ty = (ch - mapImgH * scale) / 2;
 
   applyTransform();
 }
